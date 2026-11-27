@@ -24,7 +24,7 @@ button.p{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight
 .row{display:flex;border-bottom:1px solid var(--ln);min-height:var(--rh)}
 .lab{position:sticky;left:0;z-index:4;flex:0 0 200px;background:var(--pn);padding:6px 8px;border-right:2px solid var(--mu);display:flex;align-items:center;gap:6px;font-weight:600}
 .lab small{color:var(--mu);margin-left:auto;font-weight:400}
-.dot{width:9px;height:9px;border-radius:50%;flex:none}.dot.f{background:var(--ok)}.dot.b{background:var(--ko)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}.dot.f{background:var(--ok)}.dot.b{background:var(--ko)}.dot.o{background:#111;border:2px solid var(--ko)}.dot.m{background:#f59e0b}
 .sw{width:6px;height:20px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.3)}
 .trk{position:relative;flex:none;background-image:repeating-linear-gradient(90deg,var(--ln) 0 1px,transparent 1px var(--hw)),repeating-linear-gradient(90deg,var(--dk) 0 var(--dw),transparent var(--dw) calc(2*var(--dw))),repeating-linear-gradient(90deg,transparent 0 var(--am),var(--pm) var(--am) var(--dw))}
 .hd .trk{height:84px;background-image:none}
@@ -39,7 +39,7 @@ button.p{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight
 body.tv .bar{font-size:15px}
 .bar span{display:block;overflow:hidden;text-overflow:ellipsis}
 .bar.ghost{opacity:.4}
-.bar.rej{top:calc(var(--rh) - 9px);height:7px;padding:0;background:repeating-linear-gradient(45deg,var(--ko) 0 4px,transparent 4px 8px)!important;border:1px solid var(--ko)}
+.bar.rej{top:calc(var(--rh) - 9px);height:7px;padding:0;background:repeating-linear-gradient(45deg,#4b5563 0 4px,#cbd5e1 4px 8px)!important;border:1px solid #374151}
 .bar.maintenance{background:repeating-linear-gradient(-45deg,#facc15 0 9px,#111 9px 18px)!important;color:#111}.bar.maintenance span{background:#facc15;padding:0 4px;border-radius:2px;display:inline-block}
 .bar.demo{background:var(--pn)!important;color:var(--navy);border:2px solid var(--navy);border-left:8px solid var(--navy)}
 .bar.out_of_service{background:repeating-linear-gradient(45deg,#7f1d1d 0 6px,#b91c1c 6px 12px)!important}
@@ -55,6 +55,11 @@ label{display:block;margin:8px 0 2px;color:var(--mu)}
 .g2{display:flex;gap:6px}.g2>*{flex:1}
 .mcs{display:flex;flex-wrap:wrap;gap:4px 12px}.mcs label{margin:0;color:var(--tx)}
 #rm{font-size:15px;margin:8px 0}.ok{color:var(--ok)}.ko{color:var(--ko)}
+.sel{position:absolute;top:2px;bottom:2px;background:rgba(31,78,121,.25);border:2px dashed var(--ac);border-radius:4px;z-index:2;pointer-events:none}
+.req{color:#dc2626;font-weight:700}#fe{color:var(--ko);min-height:1.4em;margin-top:8px;font-size:12px}
+button:disabled{opacity:.45;cursor:not-allowed}.trk{cursor:crosshair}.hd .trk{cursor:default}#g{user-select:none}
+.lnk{background:none;border:0;color:var(--ac);text-decoration:underline;padding:0 0 0 8px;cursor:help}
+#cp{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#fff;border:1px solid var(--ln);border-radius:8px;box-shadow:0 10px 40px #0009;padding:6px;max-width:94vw}#cp img{display:block;max-width:100%;max-height:80vh}
 </style></head><body>
 <header>
  <div class="top">
@@ -71,7 +76,7 @@ label{display:block;margin:8px 0 2px;color:var(--mu)}
 </header>
 <div class="vb"><div id="al"></div>
 <div id="wrap"><div id="g"></div></div>
-<div class="lg"><span><i style="background:#ffc000"></i>Booking (colour of its cell)</span><span><i style="background:repeating-linear-gradient(-45deg,#facc15 0 3px,#111 3px 6px)"></i>Maintenance</span><span><i style="background:var(--pn);border:2px solid var(--navy)"></i>Demo</span><span><i style="background:#b91c1c"></i>Out of service</span><span><i style="background:#64748b;opacity:.4"></i>Machine blocked by a booking</span><span>Red hatched line: refused request</span><span>Hours = start of each hour · shaded = afternoon (from 13:00)</span></div></div>
+<div class="lg"><span><i style="background:#ffc000"></i>Booking (colour of its cell)</span><span><i style="background:repeating-linear-gradient(-45deg,#facc15 0 3px,#111 3px 6px)"></i>Maintenance</span><span><i style="background:var(--pn);border:2px solid var(--navy)"></i>Demo</span><span><i style="background:#b91c1c"></i>Out of service</span><span><i style="background:#64748b;opacity:.4"></i>Machine blocked by a booking</span><span>Grey hatched line: refused request</span><span>Hours = start of each hour · shaded = afternoon (from 13:00)</span></div></div>
 <section id="cv"><div id="cvc"></div></section>
 <section id="hv"><div id="hvc"></div></section>
 
@@ -85,14 +90,14 @@ label{display:block;margin:8px 0 2px;color:var(--mu)}
 <dialog id="fm2"><form id="f" method="dialog">
   <b>New booking</b>
   <label>Type</label><select name="ty"><option value="reservation">Booking</option><option value="maintenance">Maintenance</option><option value="out of service">Out of service</option><option value="demo">Demo</option></select>
-  <label>Machines</label><div class="mcs" id="mcs"></div>
-  <label>Cell</label><select name="ce"></select>
-  <div class="g2"><div><label>Start</label><input type="date" name="d1" required></div><div><label>Hour</label><select name="h1"></select></div></div>
-  <div class="g2"><div><label>End</label><input type="date" name="d2" required></div><div><label>Hour</label><select name="h2"></select></div></div>
+  <label>Machines <span class="req">*</span></label><div class="mcs" id="mcs"></div>
+  <label>Cell <span class="req" id="cs">*</span><button type="button" class="lnk" id="cl">View cell plan</button></label><select name="ce"></select>
+  <div class="g2"><div><label>Start <span class="req">*</span></label><input type="date" name="d1" required></div><div><label>Hour</label><select name="h1"></select></div></div>
+  <div class="g2"><div><label>End <span class="req">*</span></label><input type="date" name="d2" required></div><div><label>Hour</label><select name="h2"></select></div></div>
   <label>Autonox mode (if rail used)</label><select name="am"><option value="">—</option><option>full</option><option>half</option></select>
   <label>Reason</label><input name="mo" maxlength="200" style="width:100%">
-  <div class="g2" style="margin-top:12px"><button class="p" type="button" id="sd">Send</button><button type="button" id="fx">Cancel</button></div>
-</form></dialog>
+  <div id="fe" role="alert"></div><div class="g2" style="margin-top:12px"><button class="p" type="button" id="sd" disabled>Send</button><button type="button" id="fx">Cancel</button></div>
+</form><div id="cp"><img src="cellules.png" alt="Cell plan"></div></dialog>
 
 <script>
 let HW=26;const H0=8,H1=19,HD=H1-H0;
@@ -133,8 +138,8 @@ function render(){
   D.m.filter(m=>!S.m||m.id==S.m).forEach(m=>{
     const row=el('div','row'),trk=el('div','trk');trk.style.width=W+'px';let used=0;
     if(ti>=0){const t=el('div','tdy');t.style.left=ti*dw+'px';t.style.width=dw+'px';trk.append(t)}
-    seps(trk);
-    const busy=D.r.some(e=>e.Statut==='confirmed'&&e.Debut<=now&&e.Fin>now&&L(e.Occupe).includes(m.id));
+    seps(trk);pick(trk,m.id,ds);
+    const cur=D.r.filter(e=>e.Statut==='confirmed'&&e.Debut<=now&&e.Fin>now&&L(e.Occupe).includes(m.id)),st=cur.some(e=>e.Type==='out of service')?'o':cur.some(e=>e.Type==='maintenance')?'m':cur.length?'b':'f';
     D.r.forEach(e=>{
       const own=L(e.Machines).includes(m.id),occ=L(e.Occupe).includes(m.id),rej=e.Statut!=='confirmed';
       if(rej?!(own&&rj):!occ)return;
@@ -149,7 +154,7 @@ function render(){
       b.title=fmt(e.Debut)+' → '+fmt(e.Fin)+(e.Message?'\n'+tr(e.Message):'');
       b.onclick=()=>detail(e);trk.append(b);
     });
-    const lab=el('div','lab'),dot=el('i','dot '+(busy?'b':'f')),sw=el('i','sw');sw.style.background=m.Couleur||'#64748b';dot.title=busy?'Busy now':'Free now';
+    const lab=el('div','lab'),dot=el('i','dot '+st),sw=el('i','sw');sw.style.background=m.Couleur||'#64748b';dot.title=({f:'Free now',b:'Busy now',o:'Out of service now',m:'Maintenance now'})[st];
     lab.append(sw,dot,el('span','',m.nom),el('small','',Math.round(100*used/tot)+' %'));lab.title='Occupancy over the period shown';
     row.append(lab,trk);g.append(row);
   });
@@ -165,7 +170,7 @@ function detail(e){
   const add=(k,v)=>{if(!v)return;const p=el('p');p.style.margin='4px 0';p.append(el('b','',k+': '),document.createTextNode(v));c.append(p)};
   add('Type',e.Type);add('Machines',L(e.Machines).map(mname).join(', '));add('Start',fmt(e.Debut));add('End',fmt(e.Fin));
   add('User',D.u[e.Utilisateur]);add('Reason',e.Motif);add('Status',e.Statut);add('Message',tr(e.Message));
-  $('dl').onclick=async()=>{try{await grist.docApi.applyUserActions([['RemoveRecord','Reservations',e.id]]);$('dt').close();load()}catch(x){alert('Deletion refused: '+x.message)}};
+  $('dl').onclick=async()=>{try{await grist.docApi.applyUserActions([['RemoveRecord','Reservations',e.id]]);$('dt').close();load()}catch(x){$('dt').close();result(false,'Deletion not allowed: '+x.message)}};
   $('dt').showModal();
 }
 
@@ -174,9 +179,25 @@ function renderCells(){const c=$('cvc');c.replaceChildren();
   const ul=el('ul');D.c.forEach(x=>{const li=el('li'),s=el('i','sw');s.style.background=x.Couleur||'#999';li.append(s,el('b','',x.nom),document.createTextNode((x.Type?' ('+x.Type+')':'')+': '+L(x.machines).map(mname).join(', ')));ul.append(li)});
   c.append(ul,el('p','','Cell A: half (half of the rail) or full (whole rail, blocks the Kuka). The AGV can go to any cell. Bookings are coloured like their cell.'))}
 function fillF(){const f=(id,a,lab)=>{const s=$(id),v=s.value;s.replaceChildren(new Option(lab,''),...a.map(x=>new Option(x[1],x[0])));s.value=v};f('fm',D.m.map(m=>[m.id,m.nom]),'All machines');f('fu',Object.entries(D.u),'All users')}
+const T=(d,h)=>new Date(d+'T'+String(h).padStart(2,'0')+':00').getTime()/1e3;
+function valid(){const f=$('f'),r=f.ty.value==='reservation',e=[];$('cs').style.display=r?'':'none';
+  if(!document.querySelector('.mc:checked'))e.push('Select at least one machine');
+  if(r&&!f.ce.value)e.push('Select a cell');
+  if(!f.d1.value||!f.d2.value)e.push('Set the start and end dates');
+  else{if(T(f.d2.value,f.h2.value)<=T(f.d1.value,f.h1.value))e.push('End must be after start');
+    if(r&&[f.d1.value,f.d2.value].some(d=>[0,6].includes(new Date(d+'T00:00').getDay())))e.push('Weekends cannot be booked')}
+  $('fe').textContent=e.join(' · ');$('sd').disabled=!!e.length}
+function pick(trk,m,ds){let a=0,b=0,s=null;
+  const ix=ev=>Math.max(0,Math.min(ds.length*HD-1,Math.floor((ev.clientX-trk.getBoundingClientRect().left)/HW)));
+  const up=()=>{const l=Math.min(a,b),r=Math.max(a,b);s.style.left=l*HW+'px';s.style.width=(r-l+1)*HW+'px'};
+  trk.onpointerdown=ev=>{if(ev.button||ev.pointerType!=='mouse'||ev.target.closest('.bar'))return;a=b=ix(ev);s=el('div','sel');trk.append(s);up();trk.setPointerCapture(ev.pointerId)};
+  trk.onpointermove=ev=>{if(s){b=ix(ev);up()}};
+  trk.onpointerup=()=>{if(!s)return;s.remove();s=null;const l=Math.min(a,b),r=Math.max(a,b),dt=i=>ds[Math.floor(i/HD)].toLocaleDateString('sv-SE');
+    initForm();const f=$('f');f.d1.value=dt(l);f.h1.value=H0+l%HD;f.d2.value=dt(r);f.h2.value=H0+r%HD+1;
+    document.querySelectorAll('.mc').forEach(c=>c.checked=+c.value===m);valid();$('fm2').showModal()}}
 function renderHelp(){const c=$('hvc');c.replaceChildren();
   const sec=(h,a)=>{c.append(el('h3','',h));const u=el('ul');a.forEach(x=>u.append(el('li','',x)));c.append(u)};
-  sec('Book a slot',['Click “＋ Book”, choose the machines, the cell you will work in, then the start and end (whole hours, 8:00–19:00, weekdays only).','Fill “Autonox mode” only if you use the rail: full blocks the Kuka, half does not.','Press Send: a window tells you if the booking is confirmed or why it is refused. It stays open until you close it.']);
+  sec('Book a slot',['Quick way: click and drag on a machine row (with a mouse) to pick the slot, then complete the form.','Click “＋ Book”, choose the machines, the cell you will work in, then the start and end (whole hours, 8:00–19:00, weekdays only).','Fill “Autonox mode” only if you use the rail: full blocks the Kuka, half does not.','Press Send: a window tells you if the booking is confirmed or why it is refused. It stays open until you close it.']);
   sec('Read the planning',['One row per machine. The coloured tab is the machine colour; the dot shows whether it is free (green) or busy (red) right now.','Bars are coloured like their cell and show the user; narrow bars show a 3-letter code.','Pale bars: machine blocked by another booking in the same cell. Red hatched line: refused request.','Black and yellow: maintenance. Navy outline: demo. Dark red: out of service.','Shaded area: afternoon (from 13:00). Use Today, ◀ ▶, the filters and ⚙ Display (period, refused requests, large text).']);
   sec('Change or cancel',['Click a bar to see its details. You can delete your own bookings only.']);
   sec('Good to know',['First come, first served. Maintenance, demo and out-of-service periods always take priority and can cancel overlapping bookings.','The Cells tab shows where each machine is in the room.'])}
@@ -186,13 +207,13 @@ function initForm(){
   $('mcs').replaceChildren(...D.m.map(m=>{const l=el('label'),i=document.createElement('input');i.type='checkbox';i.className='mc';i.value=m.id;l.append(i,' '+m.nom);return l}));
   f.ce.replaceChildren(new Option('—',''),...D.c.map(c=>new Option(c.nom,c.id)));
   f.h1.replaceChildren(...[...Array(11)].map((_,i)=>new Option(H0+i+':00',H0+i)));
-  f.h2.replaceChildren(...[...Array(11)].map((_,i)=>new Option(H0+1+i+':00',H0+1+i)));f.h2.value=12;
+  f.h2.replaceChildren(...[...Array(11)].map((_,i)=>new Option(H0+1+i+':00',H0+1+i)));f.h2.value=12;valid();
 }
 function result(ok,msg){$('rt').textContent=ok?'✔ Booking confirmed':'✖ Booking refused';$('rt').className=ok?'ok':'ko';$('rm').textContent=msg;$('rs').showModal()}
 async function send(){
   const f=$('f'),ms=[...document.querySelectorAll('.mc:checked')].map(x=>+x.value);
   if(!f.d1.value||!f.d2.value||!ms.length){$('fm2').close();result(false,'Select at least one machine and the dates.');return}
-  const t=(d,h)=>new Date(d+'T'+String(h).padStart(2,'0')+':00').getTime()/1e3;
+  const t=T;
   const rec={Machines:['L',...ms],Debut:t(f.d1.value,f.h1.value),Fin:t(f.d2.value,f.h2.value),Type:f.ty.value,Motif:f.mo.value};
   if(f.ce.value)rec.Cellule=+f.ce.value;if(f.am.value)rec.Mode_Autonox=f.am.value;
   $('fm2').close();
@@ -216,6 +237,8 @@ $('fm').onchange=e=>{S.m=e.target.value;render()};$('fu').onchange=e=>{S.u=e.tar
 $('dp').onclick=()=>$('ds').showModal();$('dsx').onclick=()=>$('ds').close();
 $('nw').onclick=()=>{initForm();$('fm2').showModal()};$('fx').onclick=()=>$('fm2').close();
 $('dx').onclick=()=>$('dt').close();$('rx').onclick=()=>$('rs').close();$('sd').onclick=send;
+$('f').addEventListener('input',valid);$('f').addEventListener('change',valid);$('f').onsubmit=e=>e.preventDefault();
+const cp=$('cp'),sh=v=>cp.style.display=v?'block':'none';$('cl').onmouseenter=()=>sh(1);$('cl').onmouseleave=()=>sh(0);$('cl').onfocus=()=>sh(1);$('cl').onblur=()=>sh(0);$('cl').onclick=()=>sh(cp.style.display!=='block');$('fm2').addEventListener('close',()=>sh(0));
 $('tb1').onclick=()=>view('p');$('tb2').onclick=()=>view('c');$('tb3').onclick=()=>view('h');
 load().catch(e=>{const a=$('al');a.style.display='block';a.textContent='Loading error: '+(e&&e.message||e)});
 </script></body></html>
