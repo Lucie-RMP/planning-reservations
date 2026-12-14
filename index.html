@@ -19,7 +19,7 @@ button,select,input{font:inherit;color:var(--tx);background:var(--pn);border:1px
 button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac)}
 button.p{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:600}
 #al{margin:8px 12px 0;padding:8px 10px;border-left:4px solid #f59e0b;background:var(--pn);display:none}
-#wrap{overflow-x:auto;padding-bottom:16px;margin:10px 12px;border:1px solid var(--ln);background:var(--pn);border-radius:6px}
+#wrap{overflow-x:auto;padding-bottom:18px;margin:10px 12px;border:1px solid var(--ln);background:var(--pn);border-radius:6px}
 #g{position:relative}
 .row{display:flex;border-bottom:1px solid var(--ln);min-height:var(--rh)}
 .lab{position:sticky;left:0;z-index:4;flex:0 0 200px;background:var(--pn);padding:6px 8px;border-right:2px solid var(--mu);display:flex;align-items:center;gap:6px;font-weight:600}
@@ -180,9 +180,9 @@ function renderCells(){const c=$('cvc');c.replaceChildren();
   c.append(ul,el('p','','Cell A: half (half of the rail) or full (whole rail, blocks the Kuka). The AGV can go to any cell. Bookings are coloured like their cell.'))}
 function fillF(){const f=(id,a,lab)=>{const s=$(id),v=s.value;s.replaceChildren(new Option(lab,''),...a.map(x=>new Option(x[1],x[0])));s.value=v};f('fm',D.m.map(m=>[m.id,m.nom]),'All machines');f('fu',Object.entries(D.u),'All users')}
 const T=(d,h)=>new Date(d+'T'+String(h).padStart(2,'0')+':00').getTime()/1e3;
-function valid(){const f=$('f'),r=f.ty.value==='reservation',e=[];$('cs').style.display=r?'':'none';
+function valid(){const f=$('f'),r=f.ty.value==='reservation',e=[],sel=[...document.querySelectorAll('.mc:checked')].map(x=>D.m.find(m=>m.id==x.value)||{}),need=r&&sel.some(m=>!m.Autonome);$('cs').style.display=need?'':'none';
   if(!document.querySelector('.mc:checked'))e.push('Select at least one machine');
-  if(r&&!f.ce.value)e.push('Select a cell');
+  if(need&&!f.ce.value)e.push('Select a cell');
   if(!f.d1.value||!f.d2.value)e.push('Set the start and end dates');
   else{if(T(f.d2.value,f.h2.value)<=T(f.d1.value,f.h1.value))e.push('End must be after start');
     if(r&&[f.d1.value,f.d2.value].some(d=>[0,6].includes(new Date(d+'T00:00').getDay())))e.push('Weekends cannot be booked')}
